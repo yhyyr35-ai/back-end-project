@@ -8,6 +8,7 @@
     "watch": "nodemon ./src/app.js",
     "create:admin": "node ./src/scripts/createAdmin.js",
     "seed": "node ./src/scripts/seed.js",
+    "seed:demo": "node ./src/scripts/seed.js",
     "migrate": "node ./src/scripts/migrate.js",
     "test": "node --test src/tests/route_loading.test.js src/tests/crypto_and_validation.test.js src/tests/project_validation.test.js src/tests/proposal_validation.test.js src/tests/contract_validation.test.js",
     "test:http": "node src/tests/run_all_tests.js src/tests/http_integration.test.js src/tests/users_engineers_http.test.js src/tests/projects_http.test.js src/tests/proposals_http.test.js",
