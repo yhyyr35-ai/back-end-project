@@ -1,0 +1,535 @@
+{
+  "info": {
+    "_postman_id": "a91e5374-984e-4f96-b092-2374e2d27a11",
+    "name": "Freelance Platform Backend — Academic MVP Workflow",
+    "description": "Complete 12-step end-to-end demonstration workflow for the Freelance Platform REST API (Modules 1–4: Auth, Projects, Proposals, and Contracts & Completion).",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "variable": [
+    { "key": "base_url", "value": "http://localhost:5000/api/v1", "type": "string" },
+    { "key": "client_token", "value": "", "type": "string" },
+    { "key": "client_id", "value": "", "type": "string" },
+    { "key": "engineer_token", "value": "", "type": "string" },
+    { "key": "engineer_id", "value": "", "type": "string" },
+    { "key": "admin_token", "value": "", "type": "string" },
+    { "key": "project_id", "value": "", "type": "string" },
+    { "key": "proposal_id", "value": "", "type": "string" },
+    { "key": "contract_id", "value": "", "type": "string" }
+  ],
+  "item": [
+    {
+      "name": "01. Auth & Users",
+      "item": [
+        {
+          "name": "1. Register Client",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "if (res.data && res.data.accessToken) {",
+                  "    pm.collectionVariables.set(\"client_token\", res.data.accessToken);",
+                  "    pm.collectionVariables.set(\"client_id\", res.data.user.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Alice Client\",\n  \"email\": \"client_{{$timestamp}}@platform.test\",\n  \"password\": \"ClientSecurePass123\",\n  \"role\": \"Client\",\n  \"operationId\": \"{{$guid}}\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Registers a new Client account with unique operationId UUIDv4. Sets client_token and client_id variables."
+          }
+        },
+        {
+          "name": "2. Register Engineer",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "if (res.data && res.data.accessToken) {",
+                  "    pm.collectionVariables.set(\"engineer_token\", res.data.accessToken);",
+                  "    pm.collectionVariables.set(\"engineer_id\", res.data.user.id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"Bob Engineer\",\n  \"email\": \"engineer_{{$timestamp}}@platform.test\",\n  \"password\": \"EngineerSecurePass123\",\n  \"role\": \"Engineer\",\n  \"operationId\": \"{{$guid}}\",\n  \"bio\": \"Senior Full-Stack Engineer with 6 years experience in Node.js and MongoDB.\",\n  \"skills\": [\"Node.js\", \"React\", \"MongoDB\", \"TypeScript\"],\n  \"hourlyRate\": 65\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/register",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "register"]
+            },
+            "description": "Registers an Engineer. Initial profile is created with verificationStatus: 'unverified'. Sets engineer_token and engineer_id."
+          }
+        },
+        {
+          "name": "3. Login Admin (Bootstrap Account)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "if (res.data && res.data.accessToken) {",
+                  "    pm.collectionVariables.set(\"admin_token\", res.data.accessToken);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"admin@freelance.platform\",\n  \"password\": \"Admin12345\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/auth/login",
+              "host": ["{{base_url}}"],
+              "path": ["auth", "login"]
+            },
+            "description": "Logs in as the administrator bootstrapped via `npm run create:admin`. Sets admin_token."
+          }
+        }
+      ]
+    },
+    {
+      "name": "02. Engineer Verification",
+      "item": [
+        {
+          "name": "4. Verify Engineer (Admin Only)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "const res = pm.response.json();",
+                  "pm.test(\"Engineer is verified\", () => pm.expect(res.data.profile.verificationStatus).to.eql(\"verified\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{admin_token}}", "type": "string" }
+              ]
+            },
+            "method": "PATCH",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"status\": \"verified\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/engineers/{{engineer_id}}/verification",
+              "host": ["{{base_url}}"],
+              "path": ["engineers", "{{engineer_id}}", "verification"]
+            },
+            "description": "Admin reviews and verifies the registered engineer, granting eligibility to submit proposals."
+          }
+        }
+      ]
+    },
+    {
+      "name": "03. Projects",
+      "item": [
+        {
+          "name": "5. Create & Publish Project (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "if (res.data && res.data.project) {",
+                  "    pm.collectionVariables.set(\"project_id\", res.data.project.id || res.data.project._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{client_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"title\": \"Enterprise Web Portal Development\",\n  \"description\": \"Build a full-stack responsive web application with authentication and dashboard reporting capabilities.\",\n  \"category\": \"Web Development\",\n  \"skills\": [\"Node.js\", \"React\", \"MongoDB\"],\n  \"budget\": {\n    \"type\": \"fixed\",\n    \"min\": 500,\n    \"max\": 2500,\n    \"currency\": \"USD\"\n  },\n  \"duration\": \"1_to_3_months\",\n  \"experienceLevel\": \"intermediate\",\n  \"visibility\": \"public\",\n  \"status\": \"open\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/projects",
+              "host": ["{{base_url}}"],
+              "path": ["projects"]
+            },
+            "description": "Client creates an open project ready to receive proposals. Sets project_id."
+          }
+        },
+        {
+          "name": "Get Project by ID",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}"]
+            },
+            "description": "Public or authenticated view of project details."
+          }
+        }
+      ]
+    },
+    {
+      "name": "04. Proposals",
+      "item": [
+        {
+          "name": "6. Submit Proposal (Verified Engineer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 201\", () => pm.response.to.have.status(201));",
+                  "if (res.data && res.data.proposal) {",
+                  "    pm.collectionVariables.set(\"proposal_id\", res.data.proposal.id || res.data.proposal._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{engineer_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"price\": 1800,\n  \"estimatedDays\": 21,\n  \"coverLetter\": \"I have extensive experience delivering clean, tested Node.js and MongoDB architectures. I look forward to working on this project.\",\n  \"attachmentUrls\": [\"https://github.com/example/portfolio-samples\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}/proposals",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}", "proposals"]
+            },
+            "description": "Verified engineer submits a proposal to the open project. Sets proposal_id."
+          }
+        },
+        {
+          "name": "7. Accept Proposal & Create Contract (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "if (res.data && res.data.contract) {",
+                  "    pm.collectionVariables.set(\"contract_id\", res.data.contract.id || res.data.contract._id);",
+                  "}"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{client_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/proposals/{{proposal_id}}/accept",
+              "host": ["{{base_url}}"],
+              "path": ["proposals", "{{proposal_id}}", "accept"]
+            },
+            "description": "Client accepts the winning proposal inside a transaction. Awards project, marks competing proposals rejected, and atomically creates Contract. Sets contract_id."
+          }
+        }
+      ]
+    },
+    {
+      "name": "05. Contracts & Completion Workflow",
+      "item": [
+        {
+          "name": "8. Verify Active Contract (Participant)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contract status is active\", () => pm.expect(res.data.contract.status).to.eql(\"active\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{client_token}}", "type": "string" }
+              ]
+            },
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/contracts/{{contract_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["contracts", "{{contract_id}}"]
+            },
+            "description": "Retrieves the active contract and inspects the immutable scope snapshot."
+          }
+        },
+        {
+          "name": "9. Submit Deliverable v1 (Engineer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is completed_requested\", () => pm.expect(res.data.contract.status).to.eql(\"completed_requested\"));",
+                  "pm.test(\"Deliverable version is 1\", () => pm.expect(res.data.contract.deliverable.version).to.eql(1));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{engineer_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Initial project deliverables submitted including backend APIs and automated integration test suite.\",\n  \"attachmentUrls\": [\"https://github.com/example/submission-v1\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contracts/{{contract_id}}/deliverables",
+              "host": ["{{base_url}}"],
+              "path": ["contracts", "{{contract_id}}", "deliverables"]
+            },
+            "description": "Engineer submits initial deliverable, transitioning contract status to completed_requested."
+          }
+        },
+        {
+          "name": "10. Request Revision (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is in_revision\", () => pm.expect(res.data.contract.status).to.eql(\"in_revision\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{client_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"feedback\": \"Please polish the API error messages and verify test coverage before final completion confirmation.\"\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contracts/{{contract_id}}/request-revision",
+              "host": ["{{base_url}}"],
+              "path": ["contracts", "{{contract_id}}", "request-revision"]
+            },
+            "description": "Client requests revisions on the deliverable, transitioning contract to in_revision."
+          }
+        },
+        {
+          "name": "11. Resubmit Deliverable v2 (Engineer)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Status is completed_requested\", () => pm.expect(res.data.contract.status).to.eql(\"completed_requested\"));",
+                  "pm.test(\"Deliverable version is 2\", () => pm.expect(res.data.contract.deliverable.version).to.eql(2));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{engineer_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"notes\": \"Revision completed: Updated error handling messages and expanded test suite across all endpoints.\",\n  \"attachmentUrls\": [\"https://github.com/example/submission-v2\"]\n}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contracts/{{contract_id}}/deliverables",
+              "host": ["{{base_url}}"],
+              "path": ["contracts", "{{contract_id}}", "deliverables"]
+            },
+            "description": "Engineer resubmits deliverables addressing feedback. Increments deliverable version to 2 and moves status to completed_requested."
+          }
+        },
+        {
+          "name": "12. Confirm Completion (Client)",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Contract is completed\", () => pm.expect(res.data.contract.status).to.eql(\"completed\"));",
+                  "pm.test(\"Project is completed\", () => pm.expect(res.data.project.status).to.eql(\"completed\"));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "auth": {
+              "type": "bearer",
+              "bearer": [
+                { "key": "token", "value": "{{client_token}}", "type": "string" }
+              ]
+            },
+            "method": "POST",
+            "header": [
+              { "key": "Content-Type", "value": "application/json" }
+            ],
+            "body": {
+              "mode": "raw",
+              "raw": "{}"
+            },
+            "url": {
+              "raw": "{{base_url}}/contracts/{{contract_id}}/confirm-completion",
+              "host": ["{{base_url}}"],
+              "path": ["contracts", "{{contract_id}}", "confirm-completion"]
+            },
+            "description": "Client confirms completion. Atomically transitions both Contract and Project to 'completed' status inside a transaction."
+          }
+        },
+        {
+          "name": "13. Final State Check: Get Project Status",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "const res = pm.response.json();",
+                  "pm.test(\"Status code is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"Project status is completed\", () => pm.expect(res.data.project.status).to.eql(\"completed\"));",
+                  "pm.test(\"Completed timestamp present\", () => pm.expect(res.data.project.completedAt).to.not.be.null);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{base_url}}/projects/{{project_id}}",
+              "host": ["{{base_url}}"],
+              "path": ["projects", "{{project_id}}"]
+            },
+            "description": "Verifies that the project status transitioned to 'completed' with completedAt populated."
+          }
+        }
+      ]
+    }
+  ]
+}

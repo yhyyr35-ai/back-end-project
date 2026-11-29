@@ -1,0 +1,42 @@
+{
+  "name": "freelance-platform-backend",
+  "version": "1.0.0",
+  "description": "Backend foundation and API for the Freelance Platform",
+  "main": "./src/app.js",
+  "scripts": {
+    "start": "node ./src/app.js",
+    "watch": "nodemon ./src/app.js",
+    "create:admin": "node ./src/scripts/createAdmin.js",
+    "seed": "node ./src/scripts/seed.js",
+    "migrate": "node ./src/scripts/migrate.js",
+    "test": "node --test src/tests/route_loading.test.js src/tests/crypto_and_validation.test.js src/tests/project_validation.test.js src/tests/proposal_validation.test.js src/tests/contract_validation.test.js",
+    "test:http": "node src/tests/run_all_tests.js src/tests/http_integration.test.js src/tests/users_engineers_http.test.js src/tests/projects_http.test.js src/tests/proposals_http.test.js",
+    "test:full": "node src/tests/run_all_tests.js",
+    "test:proposal": "node src/tests/run_all_tests.js src/tests/proposal_integration.test.js",
+    "test:contract": "node src/tests/run_all_tests.js src/tests/contract_integration.test.js"
+  },
+  "keywords": [
+    "nodejs",
+    "express",
+    "mongoose",
+    "mongodb",
+    "freelance-platform"
+  ],
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.3",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^5.2.1",
+    "express-rate-limit": "^8.7.1",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.3",
+    "mongoose": "^9.11.0",
+    "morgan": "^1.12.1",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.14"
+  }
+}
